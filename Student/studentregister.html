@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPro - Register</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/register.css">
+</head>
+<body>
+  <div class="container">
+    <div class="left-panel">
+      <img src="../images/registerimage.png" alt="Team Illustration">
+      <h1>Join SkillPro Today!</h1>
+    </div>
+
+    <div class="right-panel">
+      <form id="register-form">
+        <h2>Create Account</h2>
+
+        <label>Full Name</label>
+        <input type="text" placeholder="Your Name" required id="reg-name">
+
+        <label>Email</label>
+        <input type="email" placeholder="you@example.com" required id="reg-email">
+
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+94 77 1234567" required id="reg-phone">
+
+        <label>Date of Birth</label>
+        <input type="date" required id="reg-dob">
+
+        <label>Gender</label>
+        <select required id="reg-gender">
+          <option value="">Select</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Other</option>
+        </select>
+
+        <label>Address</label>
+        <input type="text" placeholder="Street, City" required id="reg-address">
+
+        <label>Password</label>
+        <input type="password" placeholder="Create password" required id="reg-password">
+
+        <label>Confirm Password</label>
+        <input type="password" placeholder="Re-enter password" required id="reg-confirm-password">
+
+        <button type="submit">Register</button>
+
+        <div class="alt-links login-link">
+          Already have an account? <a href="/login.html">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "../js/firebaseconnect.js";
+    import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+    import { doc, setDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+    const form = document.getElementById("register-form");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("reg-name").value;
+      const email = document.getElementById("reg-email").value;
+      const phone = document.getElementById("reg-phone").value;
+      const dob = document.getElementById("reg-dob").value;
+      const gender = document.getElementById("reg-gender").value;
+      const address = document.getElementById("reg-address").value;
+      const password = document.getElementById("reg-password").value;
+      const confirmPassword = document.getElementById("reg-confirm-password").value;
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match!");
+        return;
+      }
+
+      try {
+        // 1️⃣ Firebase Auth
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // 2️⃣ Firestore
+        await setDoc(doc(db, "users", user.uid), {
+          fullName: name,
+          email,
+          phone,
+          dob,
+          gender,
+          address,
+          role: "student",
+          enrolledCourses: []
+        });
+
+        alert("Registration successful!");
+        window.location.href = "/login.html";
+
+      } catch (error) {
+        console.error(error);
+        alert("Error: " + error.message);
+      }
+    });
+  </script>
+</body>
+</html>

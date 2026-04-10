@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - SkillPro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/setting.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html">
+      <img src="images/skillprologo.png" alt="SkillPro Logo" class="logo-img">
+    </a>
+  </div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="courses.html">Courses</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<div class="settings-container">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <ul>
+      <li class="active" data-tab="profileTab">Profile</li>
+      <li data-tab="securityTab">Security</li>
+      <li data-tab="notificationsTab">Notifications</li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="settings-main">
+    
+ <!-- Profile Tab -->
+<section id="profileTab" class="tab-content active">
+  <h2>Profile Settings</h2>
+  <div class="profile-card">
+    <div class="avatar">
+      <img src="images/user-3.png" alt="Profile Avatar">
+    </div>
+    <div class="profile-info">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" placeholder="Your Full Name">
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Your Email" disabled>
+
+      <label for="phone">Phone Number</label>
+      <input type="text" id="phone" placeholder="Your Phone Number">
+
+      <label for="dob">Date of Birth</label>
+      <input type="date" id="dob">
+
+      <div class="btn-group">
+        <button id="saveBtn">Save Changes</button>
+        <button class="danger-btn" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- Security Tab -->
+<section id="securityTab" class="tab-content">
+  <h2>Security</h2>
+  <div class="profile-card">
+    <label for="currentPassword">Current Password</label>
+    <input type="password" id="currentPassword" placeholder="Current Password">
+
+    <label for="newPassword">New Password</label>
+    <input type="password" id="newPassword" placeholder="New Password">
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" id="confirmPassword" placeholder="Confirm Password">
+
+    <div class="btn-group">
+      <button id="changePasswordBtn">Change Password</button>
+    </div>
+  </div>
+</section>
+
+
+    <!-- Notifications Tab -->
+    <section id="notificationsTab" class="tab-content">
+      <h2>Notifications</h2>
+      <div class="profile-card">
+        <label>
+          <input type="checkbox" checked> Email Notifications
+        </label>
+        <label>
+          <input type="checkbox"> SMS Notifications
+        </label>
+        <label>
+          <input type="checkbox" checked> App Notifications
+        </label>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module">
+import { auth, db } from "./js/firebaseconnect.js";
+import { 
+  onAuthStateChanged, 
+  signOut, 
+  updateProfile, 
+  updatePassword, 
+  reauthenticateWithCredential, 
+  EmailAuthProvider 
+} from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+// Inputs
+const fullName = document.getElementById("fullName");
+const emailInput = document.getElementById("email");
+const phoneInput = document.getElementById("phone");
+const dobInput = document.getElementById("dob");
+const saveBtn = document.getElementById("saveBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+
+// Security
+const currentPassword = document.getElementById("currentPassword");
+const newPassword = document.getElementById("newPassword");
+const confirmPassword = document.getElementById("confirmPassword");
+const changePasswordBtn = document.getElementById("changePasswordBtn");
+
+// Tabs
+const tabs = document.querySelectorAll(".sidebar ul li");
+const tabContents = document.querySelectorAll(".tab-content");
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    tabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+
+    tabContents.forEach(tc => tc.classList.remove("active"));
+    document.getElementById(tab.dataset.tab).classList.add("active");
+  });
+});
+
+// Load profile
+onAuthStateChanged(auth, async (user) => {
+  if(user){
+    fullName.value = user.displayName || '';
+    emailInput.value = user.email || '';
+
+    // Load phone and DOB from Firestore
+    const docRef = doc(db, "users", user.uid);
+    const docSnap = await getDoc(docRef);
+    if(docSnap.exists()){
+      const data = docSnap.data();
+      phoneInput.value = data.phone || '';
+      dobInput.value = data.dob || '';
+    }
+  } else {
+    window.location.href = "login.html";
+  }
+});
+
+// Save Profile
+saveBtn.addEventListener("click", async () => {
+  const newName = fullName.value.trim();
+  const phone = phoneInput.value.trim();
+  const dob = dobInput.value;
+
+  if(!newName){
+    alert("Name cannot be empty");
+    return;
+  }
+
+  try {
+    // Update Firebase Auth name
+    await updateProfile(auth.currentUser, { displayName: newName });
+
+    // Update Firestore user doc
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      phone,
+      dob
+    }, { merge: true });
+
+    alert("Profile updated successfully!");
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+});
+
+// Logout
+logoutBtn.addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.href = "login.html";
+});
+
+// Change Password
+changePasswordBtn.addEventListener("click", async () => {
+  const user = auth.currentUser;
+  const currentPass = currentPassword.value.trim();
+  const newPass = newPassword.value.trim();
+  const confirmPass = confirmPassword.value.trim();
+
+  if(!currentPass || !newPass || !confirmPass){
+    alert("Please fill all password fields");
+    return;
+  }
+  if(newPass !== confirmPass){
+    alert("New password and confirm password do not match");
+    return;
+  }
+
+  try {
+    const credential = EmailAuthProvider.credential(user.email, currentPass);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newPass);
+
+    alert("Password changed successfully!");
+    currentPassword.value = '';
+    newPassword.value = '';
+    confirmPassword.value = '';
+  } catch (error) {
+    alert("Error: " + error.message);
+  }
+});
+
+</script>
+
+</body>
+</html>

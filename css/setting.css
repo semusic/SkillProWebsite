@@ -1,0 +1,197 @@
+/* ----- General ----- */
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 0;
+  color: #333;
+}
+
+/* ----- Header ----- */
+header {
+  background: #0C1B3E;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 32px;
+  color: #fff;
+}
+
+header .logo-img {
+  height: 40px;
+  width: auto;
+}
+
+header nav a {
+  color: #fff;
+  text-decoration: none;
+  margin-left: 24px;
+  font-weight: 600;
+}
+
+header nav a:hover {
+  text-decoration: underline;
+}
+
+/* ----- Settings Layout ----- */
+.settings-container {
+  display: flex;
+  max-width: 1000px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+
+.sidebar {
+  width: 200px;
+  background: #0C1B3E;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sidebar ul li {
+  padding: 18px 24px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.3s ease;
+}
+
+.sidebar ul li:hover,
+.sidebar ul li.active {
+  background: #48A2A9;
+}
+
+/* ----- Main Content ----- */
+.settings-main {
+  flex-grow: 1;
+  padding: 32px;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.tab-content h2 {
+  margin-top: 0;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+/* ----- Profile Card ----- */
+.profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.profile-card .avatar {
+  flex: 0 0 150px;
+}
+
+.profile-card .avatar img {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e7e8ec;
+}
+
+.profile-card .profile-info {
+  flex: 1;
+}
+
+.profile-card label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  margin-top: 16px;
+}
+
+.profile-card input[type="text"],
+.profile-card input[type="email"],
+.profile-card input[type="password"],
+.profile-card input[type="date"] {
+  width: 450px;
+  padding: 12px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.btn-group {
+  margin-top: 24px;
+  display: flex;
+  gap: 16px;
+}
+
+.btn-group button {
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+#saveBtn {
+  background: #48A2A9;
+  color: #fff;
+}
+
+#saveBtn:hover {
+  background: #3a7f84;
+}
+
+.danger-btn,
+#logoutBtn {
+  background: #e7e8ec;
+  color: #e74c3c;
+}
+
+.danger-btn:hover,
+#logoutBtn:hover {
+  background: #c7c7c7;
+}
+
+/* ----- Security Tab ----- */
+#securityTab input[type="password"] {
+  margin-bottom: 16px;
+}
+
+/* ----- Notifications Tab ----- */
+#notificationsTab label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* ----- Responsive ----- */
+@media screen and (max-width: 768px) {
+  .settings-container {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .profile-card {
+    flex-direction: column;
+    align-items: center;
+  }
+  .profile-card .profile-info {
+    width: 100%;
+  }
+}

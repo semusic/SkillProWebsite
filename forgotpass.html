@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPro - Forgot Password</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/forgotpass.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Left panel with image -->
+    <div class="left-panel">
+      <img src="../images/forgotpass.png" alt="Team Illustration">
+      <h1>Password Reset</h1>
+    </div>
+
+    <!-- Right panel with form -->
+    <div class="right-panel">
+      <form id="forgot-form">
+        <h2>Forgot Your Password?</h2>
+        <p class="subtitle">
+          Enter the email address associated with your account and we'll send a password reset link.
+        </p>
+
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com" required id="forgot-email">
+
+        <button type="submit" id="send-btn">Send Reset Link</button>
+
+        <div class="alt-links back-link">
+          <a href="login.html">← Back to Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script type="module">
+import { auth } from "./js/firebaseconnect.js";
+import { sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+const form = document.getElementById("forgot-form");
+const emailInput = document.getElementById("forgot-email");
+const sendBtn = document.getElementById("send-btn");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = emailInput.value.trim();
+
+  if (!email) {
+    alert("Please enter your email address.");
+    return;
+  }
+
+  sendBtn.disabled = true; // disable button while sending
+  sendBtn.textContent = "Sending...";
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    alert(`Password reset email sent to ${email}! Check your inbox.`);
+    form.reset(); // clear the form
+  } catch (err) {
+    if (err.code === "auth/user-not-found") {
+      alert("No user found with this email.");
+    } else if (err.code === "auth/invalid-email") {
+      alert("Invalid email format.");
+    } else {
+      alert("Error sending password reset email: " + err.message);
+    }
+    console.error(err);
+  } finally {
+    sendBtn.disabled = false; // re-enable button
+    sendBtn.textContent = "Send Reset Link";
+  }
+});
+</script>
+</body>
+</html>

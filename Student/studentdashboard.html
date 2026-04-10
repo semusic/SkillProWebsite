@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Dashboard – SkillPro</title>
+  <link rel="stylesheet" href="../css/studentdashboard.css"/>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">SP</div>
+        <h2>SkillPro</h2>
+      </div>
+      <nav>
+        <div class="nav-item active" data-section="home">🏠 Dashboard Home</div>
+        <div class="nav-item" data-section="courses">📚 My Courses</div>
+        <div class="nav-item" data-section="schedule">🗓 Class Schedules</div>
+        <div class="nav-item" data-section="materials">📝 Course Materials & Assignments</div>
+        <div class="nav-item" data-section="grades">📊 Grades & Progress</div>
+        <div class="nav-item" data-section="finance">💳 Financial Status</div>
+        <div class="nav-item" data-section="notices">📢 Notices & Events</div>
+        <div class="nav-item" data-section="profile">⚙️ Profile Settings</div>
+        <button id="logout-btn" class="logout">Logout</button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+      <header class="header fade-in">
+        <h1 id="page-title">Dashboard Home</h1>
+        <div id="student-info">Welcome, Student</div>
+      </header>
+
+      <!-- Dashboard Home -->
+      <section id="home" class="section fade-in">
+        <h2 class="section-title">Overview</h2>
+        <div class="card-grid">
+          <div class="card bounce">
+            <h3>Next Class Scheduled</h3>
+            <p>Course: Advanced Java</p>
+            <p>Date: 3 Oct 2025, 10:00 AM</p>
+            <p>Instructor: John Doe</p>
+          </div>
+          <div class="card bounce">
+            <h3>Latest Notice</h3>
+            <p>Mid-term exams start next week. Check the schedule in Class Schedules.</p>
+          </div>
+          <div class="card bounce">
+            <h3>Assignment Due Soon</h3>
+            <p>Database Design – due 5 Oct 2025</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- My Courses -->
+      <section id="courses" class="section fade-in" style="display:none;">
+        <h2 class="section-title">My Enrolled Courses</h2>
+        <div class="card-grid" id="enrolled-courses">
+          <p>Loading your courses...</p>
+        </div>
+      </section>
+
+      <!-- Class Schedules -->
+      <section id="schedule" class="section fade-in" style="display:none;">
+        <h2 class="section-title">Class Schedules</h2>
+        <div id="schedule-list" class="card-grid"></div>
+      </section>
+
+      <!-- Course Materials & Assignments -->
+      <section id="materials" class="section fade-in" style="display:none;">
+        <h2 class="section-title">Course Materials & Assignments</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h3>Lecture Materials</h3>
+            <p><a href="#">Download Week 1 Slides</a></p>
+          </div>
+          <div class="card">
+            <h3>Assignments</h3>
+            <p>Pending: DBMS Project (Due 10 Oct)</p>
+            <button>Upload Submission</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grades & Progress -->
+      <section id="grades" class="section fade-in" style="display:none;">
+        <h2 class="section-title">Grades & Progress</h2>
+        <div id="grades-list" class="card-grid"></div>
+      </section>
+
+      <!-- Financial Status -->
+      <section id="finance" class="section fade-in" style="display:none;">
+        <h2 class="section-title">Financial Status</h2>
+        <div class="card">
+          <h3>Fee Details</h3>
+          <p>Total Fee: $<span id="fin-total">0</span></p>
+          <p>Paid: $<span id="fin-paid">0</span></p>
+          <p>Remaining: $<span id="fin-remaining">0</span></p>
+        </div>
+      </section>
+
+      <!-- Notices & Events -->
+      <section id="notices" class="section fade-in" style="display:none;">
+        <h2 class="section-title">Notices & Events</h2>
+        <div id="notice-list" class="card-grid"></div>
+      </section>
+
+      <!-- Profile Settings -->
+      <section id="profile" class="section profile-settings fade-in" style="display:none;">
+        <h2 class="section-title">Profile Settings</h2>
+        <form>
+          <label>Name</label>
+          <input type="text" value="Student Name" />
+          <label>Email</label>
+          <input type="email" value="student@example.com" />
+          <label>Change Password</label>
+          <input type="password" placeholder="New Password" />
+          <button type="button">Update</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { auth, db } from '../js/firebaseconnect.js';
+    import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js';
+    import { doc, getDoc, collection, onSnapshot, query, where, getDocs } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+
+    const studentInfo = document.getElementById('student-info');
+    const logoutBtn = document.getElementById('logout-btn');
+    const sections = document.querySelectorAll('.section');
+    const navItems = document.querySelectorAll('.nav-item');
+    const pageTitle = document.getElementById('page-title');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const id = item.dataset.section;
+        pageTitle.textContent = item.textContent.trim();
+        sections.forEach(sec => {
+          sec.style.display = sec.id === id ? 'block' : 'none';
+          if (sec.id === id) sec.classList.add('fade-in');
+        });
+      });
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if(!user){
+        window.location.href = '../login.html';
+        return;
+      }
+
+      studentInfo.textContent = `Welcome, ${user.displayName || user.email}`;
+      const userRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(userRef);
+      const data = snap.exists() ? snap.data() : {};
+
+      // Gate access by portalAccess flag
+      const access = data.portalAccess || 'limited';
+      const allowedSections = access === 'full' ? ['home','courses','schedule','materials','grades','finance','notices','profile'] : ['home','courses'];
+
+      // Hide disallowed sections
+      document.querySelectorAll('.nav-item').forEach(item=>{
+        if(!allowedSections.includes(item.dataset.section)){
+          item.style.display = 'none';
+        }
+      });
+      document.querySelectorAll('.section').forEach(sec=>{
+        if(!allowedSections.includes(sec.id)){
+          sec.style.display = 'none';
+        }
+      });
+
+      // Load enrolled courses
+      const enrolledCourses = data.enrolledCourses || [];
+      const enrolledContainer = document.getElementById('enrolled-courses');
+      if(enrolledContainer){
+        enrolledContainer.innerHTML = '';
+        if (enrolledCourses.length === 0) {
+          enrolledContainer.innerHTML = '<p>You have not enrolled in any courses yet.</p>';
+        } else {
+          for (const c of enrolledCourses) {
+            const courseRef = doc(db, 'courses', c);
+            const cSnap = await getDoc(courseRef);
+            if (cSnap.exists()) {
+              const d = cSnap.data();
+              const div = document.createElement('div');
+              div.className = 'card bounce';
+              div.innerHTML = `<h3>${d.title}</h3>
+                               <p>${d.category||''}</p>
+                               <p><strong>Mode:</strong> ${d.mode}</p>
+                               <p><strong>Fee:</strong> $${d.fee}</p>`;
+              enrolledContainer.appendChild(div);
+            }
+          }
+        }
+      }
+      // Load notices (all)
+      const noticeList = document.getElementById('notice-list');
+      if(noticeList){
+        onSnapshot(collection(db, 'notices'), snap => {
+          noticeList.innerHTML = '';
+          snap.forEach(d => {
+            const v = d.data();
+            const card = document.createElement('div');
+            card.className = 'card bounce';
+            const dateStr = v.date?.toDate?.()?.toLocaleDateString() || '';
+            card.innerHTML = `<h3>${v.title||''}</h3><p>${v.body||''}</p><p><strong>${dateStr}</strong></p>${v.fileUrl?`<p><a href="${v.fileUrl}" target="_blank">View file</a></p>`:''}`;
+            noticeList.appendChild(card);
+          });
+        });
+      }
+
+      // Load student's record (for batch mapping and finance)
+      let studentDocId = null;
+      let studentBatchId = null;
+      try {
+        const sQ = query(collection(db,'students'), where('uid','==', user.uid));
+        const sSnap = await getDocs(sQ);
+        if(!sSnap.empty){
+          const sDoc = sSnap.docs[0];
+          studentDocId = sDoc.id;
+          const sData = sDoc.data();
+          studentBatchId = sData.batchId || null;
+        }
+      } catch(_){}
+
+      // Load schedules filtered by batch or enrolled courses
+      const scheduleList = document.getElementById('schedule-list');
+      if(scheduleList){
+        onSnapshot(collection(db, 'schedules'), snap => {
+          scheduleList.innerHTML = '';
+          const relevant = [];
+          snap.forEach(d => {
+            const v = d.data();
+            const matchBatch = studentBatchId && v.batchId && v.batchId === studentBatchId;
+            const matchCourse = (enrolledCourses||[]).includes(v.courseId);
+            if(matchBatch || matchCourse){
+              relevant.push({ id:d.id, ...v });
+            }
+          });
+          if(relevant.length === 0){
+            scheduleList.innerHTML = '<p>No upcoming schedules.</p>';
+          } else {
+            relevant.sort((a,b)=> (a.start?.toDate?.()||new Date()) - (b.start?.toDate?.()||new Date()));
+            relevant.forEach(v => {
+              const card = document.createElement('div');
+              card.className = 'card';
+              const startStr = v.start?.toDate?.()?.toLocaleString?.() || '';
+              const endStr = v.end?.toDate?.()?.toLocaleString?.() || '';
+              card.innerHTML = `<h3>${v.courseName||''}</h3><p>${startStr} - ${endStr}</p><p>Instructor: ${v.instructor||'N/A'}</p><p>Location: ${v.location||''}</p>`;
+              scheduleList.appendChild(card);
+            });
+          }
+        });
+      }
+
+      // Load grades
+      const gradesList = document.getElementById('grades-list');
+      if(gradesList && studentDocId){
+        const gQ = query(collection(db,'grades'), where('studentId','==', studentDocId));
+        onSnapshot(gQ, snap => {
+          gradesList.innerHTML = '';
+          if(snap.empty){
+            gradesList.innerHTML = '<p>No grades available yet.</p>';
+            return;
+          }
+          snap.forEach(d => {
+            const v = d.data();
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<h3>${v.title||v.assignmentName||'Assessment'}</h3><p>Course: ${v.courseName||''}</p><p>Score: <strong>${v.score!=null?v.score:'N/A'}</strong>${v.maxScore?` / ${v.maxScore}`:''}</p>`;
+            gradesList.appendChild(card);
+          });
+        });
+      }
+
+      // Load finance summary
+      const finTotalEl = document.getElementById('fin-total');
+      const finPaidEl = document.getElementById('fin-paid');
+      const finRemainEl = document.getElementById('fin-remaining');
+      async function refreshFinance(){
+        try {
+          // total fee = sum of enrolled course fees
+          let totalFee = 0;
+          for(const cId of enrolledCourses){
+            const cSnap = await getDoc(doc(db,'courses', cId));
+            if(cSnap.exists()) totalFee += Number(cSnap.data().fee||0);
+          }
+          let paid = 0;
+          if(studentDocId){
+            const pQ = query(collection(db,'payments'), where('studentId','==', studentDocId));
+            const pSnap = await getDocs(pQ);
+            pSnap.forEach(p => { paid += Number(p.data().amount||0); });
+          }
+          const remaining = Math.max(0, totalFee - paid);
+          if(finTotalEl) finTotalEl.textContent = String(totalFee);
+          if(finPaidEl) finPaidEl.textContent = String(paid);
+          if(finRemainEl) finRemainEl.textContent = String(remaining);
+        } catch(e) {
+          // ignore
+        }
+      }
+      await refreshFinance();
+    });
+
+    logoutBtn.onclick = async () => {
+      await signOut(auth);
+      window.location.href = '../login.html';
+    };
+  </script>
+</body>
+</html>

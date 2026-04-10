@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPro – Course Details</title>
+  <link rel="stylesheet" href="../css/studentcourses.css">
+</head>
+<body>
+  <header>
+    <h1 id="course-title">Course Details</h1>
+    <div id="student-info"></div>
+    <button id="logout-btn">Logout</button>
+  </header>
+
+  <main>
+    <section class="course-details">
+      <img id="course-image" src="" alt="Course Image" style="max-width:300px;margin-bottom:15px;">
+      <p id="course-desc"></p>
+      <p><strong>Category:</strong> <span id="course-cat"></span></p>
+      <p><strong>Mode:</strong> <span id="course-mode"></span></p>
+      <p><strong>Fee:</strong> $<span id="course-fee"></span></p>
+      <p><strong>Discount:</strong> <span id="course-discount"></span>%</p>
+      <p><strong>Duration:</strong> <span id="course-duration"></span> hours</p>
+      <p><strong>Prerequisites:</strong> <span id="course-pre"></span></p>
+      <div id="modules-block" style="margin-top:12px;">
+        <h3>Modules</h3>
+        <ul id="course-modules"></ul>
+      </div>
+      <p><strong>Instructor:</strong> <span id="course-instructor"></span></p>
+      <button id="enroll-btn">Enroll</button>
+      <button id="back-btn">Back to Courses</button>
+    </section>
+  </main>
+
+<script type="module">
+import { db, auth } from "./firebaseconnect.js";
+import { doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp, updateDoc, setDoc, orderBy } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+// Get course ID from URL
+const urlParams = new URLSearchParams(window.location.search);
+const courseId = urlParams.get('id');
+
+const courseTitle = document.getElementById('course-title');
+const courseDesc = document.getElementById('course-desc');
+const courseCat = document.getElementById('course-cat');
+const courseMode = document.getElementById('course-mode');
+const courseFee = document.getElementById('course-fee');
+const courseDiscount = document.getElementById('course-discount');
+const courseDuration = document.getElementById('course-duration');
+const coursePre = document.getElementById('course-pre');
+const courseInstructor = document.getElementById('course-instructor');
+const courseImage = document.getElementById('course-image');
+const enrollBtn = document.getElementById('enroll-btn');
+const backBtn = document.getElementById('back-btn');
+const modulesList = document.getElementById('course-modules');
+const modulesBlock = document.getElementById('modules-block');
+let currentStudentUid = null;
+
+// Load Course Info
+async function loadCourse() {
+  const courseRef = doc(db, 'courses', courseId);
+  const courseSnap = await getDoc(courseRef);
+
+  if (!courseSnap.exists()) {
+    alert("Course not found!");
+    window.location.href = 'index.html';
+    return;
+  }
+
+  const c = courseSnap.data();
+  courseTitle.textContent = c.title;
+  courseDesc.textContent = c.description || '';
+  courseCat.textContent = c.category || '';
+  courseMode.textContent = c.mode;
+  courseFee.textContent = c.fee;
+  courseDiscount.textContent = c.discount || 0;
+  courseDuration.textContent = c.duration || 0;
+  coursePre.textContent = c.prerequisites || '';
+  courseImage.src = c.image || 'images/slide1.jpg';
+
+  // Load modules (prefer modules collection with order; fallback to course.modules array)
+  try {
+    const modSnap = await getDocs(query(collection(db, 'modules'), where('courseId', '==', courseId), orderBy('order')));
+    modulesList.innerHTML = '';
+    if (!modSnap.empty) {
+      modSnap.forEach(m => {
+        const li = document.createElement('li');
+        li.textContent = m.data().name || '';
+        modulesList.appendChild(li);
+      });
+    } else if (Array.isArray(c.modules) && c.modules.length > 0) {
+      c.modules.forEach(name => {
+        const li = document.createElement('li');
+        li.textContent = name;
+        modulesList.appendChild(li);
+      });
+    } else {
+      modulesBlock.style.display = 'none';
+    }
+  } catch(_) {
+    // On error, try fallback to inline array
+    if (Array.isArray(c.modules) && c.modules.length > 0) {
+      modulesList.innerHTML = '';
+      c.modules.forEach(name => {
+        const li = document.createElement('li');
+        li.textContent = name;
+        modulesList.appendChild(li);
+      });
+    } else {
+      modulesBlock.style.display = 'none';
+    }
+  }
+
+  // Load instructor name
+  if(c.instructorUid){
+    const instSnap = await getDocs(query(collection(db, 'instructors'), where('uid', '==', c.instructorUid)));
+    if(!instSnap.empty) courseInstructor.textContent = instSnap.docs[0].data().name;
+    else courseInstructor.textContent = 'N/A';
+  } else {
+    courseInstructor.textContent = 'N/A';
+  }
+}
+
+// Enroll Button -> create application for admin review
+enrollBtn.onclick = async () => {
+  if(!currentStudentUid){
+    localStorage.setItem('pendingCourseId', courseId);
+    window.location.href = 'login.html';
+    return;
+  }
+
+  try {
+    // read user profile
+    const userDocRef = doc(db, 'users', currentStudentUid);
+    const userDoc = await getDoc(userDocRef);
+    const profile = userDoc.exists() ? userDoc.data() : {};
+
+    // create application
+    await addDoc(collection(db, 'applications'), {
+      uid: currentStudentUid,
+      name: profile.fullName || profile.name || '',
+      email: profile.email || '',
+      phone: profile.phone || '',
+      prereqNotes: '',
+      files: [],
+      courseId,
+      courseTitle: courseTitle.textContent,
+      status: 'pending',
+      createdAt: serverTimestamp()
+    });
+
+    // mark user as restricted until approval
+    await setDoc(userDocRef, { portalAccess: 'limited' }, { merge: true });
+
+    alert('Application submitted. Admin will review your eligibility.');
+  } catch(e){
+    alert('Error submitting application: ' + e.message);
+  }
+}
+
+// Back Button
+backBtn.onclick = () => window.location.href = 'index.html';
+
+// Auth State
+onAuthStateChanged(auth, user => {
+  const studentInfo = document.getElementById('student-info');
+  if(user){
+    studentInfo.textContent = `Welcome, ${user.displayName || user.email}`;
+    currentStudentUid = user.uid;
+    loadCourse();
+
+    // Check if there is pending course to enroll after login
+    const pendingCourseId = localStorage.getItem('pendingCourseId');
+    if(pendingCourseId && pendingCourseId === courseId){
+      // auto-open application creation
+      enrollBtn.click();
+      localStorage.removeItem('pendingCourseId');
+    }
+
+  } else {
+    studentInfo.textContent = "Not Logged In";
+    loadCourse(); // still show course info, enroll will redirect
+  }
+});
+
+// Logout
+document.getElementById('logout-btn').onclick = async () => {
+  await signOut(auth);
+  window.location.href = 'login.html';
+};
+</script>
+
+</body>
+</html>

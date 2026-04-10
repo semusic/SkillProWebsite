@@ -1,0 +1,105 @@
+/* === Forgot Password Page Styles === */
+
+/* ---------- Left Panel ---------- */
+.left-panel {
+  flex: 1;
+  background: linear-gradient(135deg, #48A2A9 0%, #2c3d3a 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.left-panel h1 {
+  font-size: 40px;
+  font-weight: 500;
+  color: #fff;
+  
+}
+
+.left-panel img {
+  max-width: 100%;      /* image won’t exceed 80% of panel width */
+  height: auto;         /* maintain aspect ratio */
+   /* space below image */
+}
+
+/* Center the form nicely */
+.right-panel {
+  flex: 1;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.right-panel h2 {
+  margin-bottom: 16px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.right-panel .subtitle {
+  font-size: 14px;
+  color: #6B7280;
+  margin-bottom: 24px;
+  text-align: center;
+  max-width: 360px;
+}
+
+label {
+  display: block;
+  margin: 10px 0;
+  font-weight: 500;
+  font-size: 14px;
+  color: #8a8a8a;
+}
+
+input[type="email"] {
+  width: 400px;
+  height: 50px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 20px;
+  background-color: #f9ffff;
+}
+
+input[type="email"]:focus {
+  border-color: #3e898f;
+  outline: none;
+  box-shadow: 0 0 0 2px #e7fff4;
+}
+
+button {
+  width: 400px;
+  height: 50px;
+  margin-top: 10px;
+  padding: 12px;
+  background: #48A2A9;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover {
+  background: #3e898f;
+}
+
+.back-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.back-link a {
+  color: #48A2A9;
+  text-decoration: none;
+}
+.back-link a:hover {
+  text-decoration: underline;
+}

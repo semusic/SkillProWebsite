@@ -1,0 +1,160 @@
+/* ---------- Layout ---------- */
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f9f9f9;
+  min-height: 100vh;
+  display: flex;
+}
+
+.split-wrapper {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ---------- Left Panel ---------- */
+.left-panel {
+  flex: 1;
+  background: linear-gradient(135deg, #48A2A9 0%, #13b89d 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.left-panel img {
+  max-width: 80%;      /* image won’t exceed 80% of panel width */
+  height: auto;         /* maintain aspect ratio */
+  margin-bottom: 30px; /* space below image */
+}
+
+.left-panel h2 {
+  font-size: 40px;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.left-panel p {
+  max-width: 300px;
+  font-size: 1.1rem;
+  line-height: 1.4;
+}
+
+/* ---------- Right Panel ---------- */
+.right-panel {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffffff;
+  padding: 2rem;
+}
+
+
+.login-container h1 {
+  margin-bottom: 1.8rem;
+  font-size: 50px;
+  font-weight: 500;
+  margin-bottom: 10px;
+  color: #222;
+}
+
+.login-container h4 {
+  margin-bottom: 1.8rem;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 40px;
+  color: #7d7d7d;
+}
+
+/* ---------- Inputs ---------- */
+.login-container input[type="email"],
+.login-container input[type="password"] {
+  width: 100%;
+  padding: 10px 10px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-container input:focus {
+  outline: none;
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13,148,136,0.2);
+}
+
+/* Forgot password link */
+.login-container .forgot-password {
+  text-align: right;
+  margin-bottom: 1rem;
+}
+
+.login-container .forgot-password a {
+  font-size: 0.9rem;
+  color: #48A2A9;
+  text-decoration: none;
+}
+
+.login-container .forgot-password a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Button ---------- */
+.login-container button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #48A2A9; /* original button color */
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.login-container button:hover {
+  background-color: #3e898f;
+}
+
+.login-container button:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Footer Text ---------- */
+.login-container p {
+  margin-top: 1.2rem;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+.login-container a {
+  color: #48A2A9;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.login-container a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+  .split-wrapper {
+    flex-direction: column;
+  }
+  .left-panel, .right-panel {
+    flex: none;
+    width: 100%;
+    padding: 2rem;
+  }
+}

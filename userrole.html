@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Select Role</title>
+  <link rel="stylesheet" href="../css/userrole.css" />
+</head>
+<body>
+
+  <div class="container">
+    <h1>Please select your role</h1>
+    <p class="subtitle">
+      Lorem ipsum dolor sit amet consectetur. Faucibus mi congue augue purus est consequat purus pulvinar sed leo gravida etiam molestie.
+    </p>
+
+    <div class="role-cards">
+      <div class="role-card" data-role="Student" data-index="1">
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png" alt="Student">
+        <span>Student</span>
+      </div>
+      <div class="role-card" data-role="Faculty" data-index="2">
+        <img src="https://cdn-icons-png.flaticon.com/512/2921/2921222.png" alt="Faculty">
+        <span>Faculty</span>
+      </div>
+      <div class="role-card" data-role="Staff" data-index="3">
+        <img src="https://cdn-icons-png.flaticon.com/512/1256/1256650.png" alt="Staff">
+        <span>Staff</span>
+      </div>
+    </div>
+
+    <button id="continueBtn" disabled>Continue</button>
+
+    <div class="dots">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <script>
+    const roleCards = document.querySelectorAll('.role-card');
+    const continueBtn = document.getElementById('continueBtn');
+    const dots = document.querySelectorAll('.dot');
+    let selectedRole = '';
+
+    roleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        // highlight selected card
+        roleCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+
+        // store role & enable button
+        selectedRole = card.dataset.role;
+        continueBtn.disabled = false;
+
+        // update dot indicator
+        const idx = parseInt(card.dataset.index, 10) - 1;
+        dots.forEach(dot => dot.classList.remove('active'));
+        dots[idx].classList.add('active');
+      });
+    });
+
+    continueBtn.addEventListener('click', () => {
+      alert(`You selected: ${selectedRole}`);
+      // redirect if needed
+    });
+  </script>
+
+</body>
+</html>

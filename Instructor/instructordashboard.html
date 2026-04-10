@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPro – Instructor Dashboard</title>
+  <link rel="stylesheet" href="../css/studentdashboard.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="logo">SP</div><h2>Instructor</h2></div>
+      <nav>
+        <div class="nav-item active" data-section="home">🏠 Overview</div>
+        <div class="nav-item" data-section="assignments">📝 Assignments</div>
+        <div class="nav-item" data-section="materials">📚 Materials</div>
+        <button id="logout-btn" class="logout">Logout</button>
+      </nav>
+    </aside>
+    <main>
+      <header class="header"><h1 id="page-title">Overview</h1><div id="user-info"></div></header>
+      <section id="home" class="section">
+        <div class="card-grid">
+          <div class="card"><h3>My Batches</h3><div id="batch-list">Loading...</div></div>
+        </div>
+      </section>
+      <section id="assignments" class="section" style="display:none;">
+        <h2>Assignments</h2>
+        <p>Coming soon: assign to batches, review submissions.</p>
+      </section>
+      <section id="materials" class="section" style="display:none;">
+        <h2>Materials</h2>
+        <p>Coming soon: upload lecture notes, links, and files.</p>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { auth, db } from '../js/firebaseconnect.js';
+    import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js';
+    import { doc, getDoc, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+
+    const userInfo = document.getElementById('user-info');
+    const batchList = document.getElementById('batch-list');
+    const logoutBtn = document.getElementById('logout-btn');
+    const sections = document.querySelectorAll('.section');
+    const navItems = document.querySelectorAll('.nav-item');
+    const pageTitle = document.getElementById('page-title');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const id = item.dataset.section;
+        pageTitle.textContent = item.textContent.trim();
+        sections.forEach(sec => {
+          sec.style.display = sec.id === id ? 'block' : 'none';
+        });
+      });
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if(!user){
+        window.location.href = '../login.html';
+        return;
+      }
+      const uRef = doc(db, 'users', user.uid);
+      const snap = await getDoc(uRef);
+      const role = snap.exists() ? (snap.data().role||'student') : 'student';
+      if(role !== 'instructor'){
+        alert('Access denied. Instructors only.');
+        window.location.href = '../index.html';
+        return;
+      }
+      userInfo.textContent = `Logged in: ${user.displayName||user.email}`;
+
+      // Load assigned batches
+      const instQuery = query(collection(db,'instructors'), where('uid','==',user.uid));
+      const instSnap = await getDocs(instQuery);
+      const assignedBatchIds = instSnap.empty ? [] : (instSnap.docs[0].data().assignedBatchIds||[]);
+      if(assignedBatchIds.length === 0){
+        batchList.textContent = 'No batches assigned.';
+      } else {
+        const batchDocs = await Promise.all(assignedBatchIds.map(id=>getDoc(doc(db,'batches',id))));
+        batchList.innerHTML = '';
+        batchDocs.forEach(bd=>{
+          if(bd.exists()){
+            const b = bd.data();
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `<h4>${b.name}</h4><p>${b.courseName||''}</p>`;
+            batchList.appendChild(div);
+          }
+        });
+      }
+    });
+
+    logoutBtn.onclick = async () => {
+      await signOut(auth);
+      window.location.href = '../login.html';
+    };
+  </script>
+</body>
+</html>
+
+

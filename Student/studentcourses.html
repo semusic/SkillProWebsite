@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillPro – Courses</title>
+  <link rel="stylesheet" href="../css/studentcourses.css">
+</head>
+<body>
+  <header>
+    <h1>SkillPro Courses</h1>
+    <div id="student-info"></div>
+    <button id="logout-btn">Logout</button>
+  </header>
+
+  <main>
+    <section id="courses-container"></section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="course-modal">
+    <div class="modal-content">
+      <span class="close-btn" id="modal-close">&times;</span>
+      <h2 id="course-title"></h2>
+      <p id="course-desc"></p>
+      <p><strong>Category:</strong> <span id="course-cat"></span></p>
+      <p><strong>Mode:</strong> <span id="course-mode"></span></p>
+      <p><strong>Fee:</strong> $<span id="course-fee"></span></p>
+      <p><strong>Discount:</strong> <span id="course-discount"></span>%</p>
+      <p><strong>Duration:</strong> <span id="course-duration"></span> hours</p>
+      <p><strong>Prerequisites:</strong> <span id="course-pre"></span></p>
+      <button id="enroll-btn">Enroll</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db, auth } from "./firebaseconnect.js";
+import { collection, getDocs, doc, updateDoc, query, where, onSnapshot, addDoc, serverTimestamp, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+const coursesContainer = document.getElementById('courses-container');
+const courseModal = document.getElementById('course-modal');
+const modalClose = document.getElementById('modal-close');
+const courseTitle = document.getElementById('course-title');
+const courseDesc = document.getElementById('course-desc');
+const courseCat = document.getElementById('course-cat');
+const courseMode = document.getElementById('course-mode');
+const courseFee = document.getElementById('course-fee');
+const courseDiscount = document.getElementById('course-discount');
+const courseDuration = document.getElementById('course-duration');
+const coursePre = document.getElementById('course-pre');
+const enrollBtn = document.getElementById('enroll-btn');
+let currentCourseId = null;
+let currentStudentUid = null;
+
+// --- Modal handling ---
+modalClose.onclick = () => courseModal.style.display = 'none';
+window.onclick = (e) => { if (e.target === courseModal) courseModal.style.display = 'none'; };
+
+// --- Load Courses ---
+async function loadCourses() {
+  onSnapshot(collection(db, 'courses'), snapshot => {
+    coursesContainer.innerHTML = '';
+    snapshot.forEach(docSnap => {
+      const c = docSnap.data();
+      if (!c.archived) {
+        const card = document.createElement('div');
+        card.className = 'course-card';
+        card.innerHTML = `
+          <h3>${c.title}</h3>
+          <p>${c.category || ''}</p>
+          <p><strong>Mode:</strong> ${c.mode}</p>
+          <p><strong>Fee:</strong> $${c.fee}</p>
+          <button class="details-btn">View Details</button>
+        `;
+        coursesContainer.appendChild(card);
+
+        card.querySelector('.details-btn').onclick = () => showCourseModal(docSnap.id, c);
+      }
+    });
+  });
+}
+
+// --- Show Course Modal ---
+function showCourseModal(id, c) {
+  currentCourseId = id;
+  courseTitle.textContent = c.title;
+  courseDesc.textContent = c.description || '';
+  courseCat.textContent = c.category || '';
+  courseMode.textContent = c.mode;
+  courseFee.textContent = c.fee;
+  courseDiscount.textContent = c.discount || 0;
+  courseDuration.textContent = c.duration || 0;
+  coursePre.textContent = c.prerequisites || '';
+  courseModal.style.display = 'flex';
+}
+
+// --- Enroll -> submit application ---
+enrollBtn.onclick = async () => {
+  if (!currentStudentUid){
+    alert('Please login to apply.');
+    window.location.href = '/login.html';
+    return;
+  }
+  try {
+    const userDocRef = doc(db, 'users', currentStudentUid);
+    const uSnap = await getDoc(userDocRef);
+    const profile = uSnap.exists() ? uSnap.data() : {};
+    await addDoc(collection(db, 'applications'), {
+      uid: currentStudentUid,
+      name: profile.fullName || profile.name || '',
+      email: profile.email || '',
+      phone: profile.phone || '',
+      prereqNotes: '',
+      files: [],
+      courseId: currentCourseId,
+      courseTitle: courseTitle.textContent,
+      status: 'pending',
+      createdAt: serverTimestamp()
+    });
+    await setDoc(userDocRef, { portalAccess: 'limited' }, { merge: true });
+    alert('Application submitted for review.');
+    courseModal.style.display = 'none';
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+};
+
+// --- Auth State ---
+onAuthStateChanged(auth, user => {
+  const studentInfo = document.getElementById('student-info');
+  if (user) {
+    studentInfo.textContent = `Welcome, ${user.displayName || user.email}`;
+    currentStudentUid = user.uid;
+    loadCourses();
+  } else {
+    window.location.href = '/login.html';
+  }
+});
+
+// --- Logout ---
+document.getElementById('logout-btn').onclick = async () => {
+  await signOut(auth);
+  window.location.href = '/login.html';
+};
+
+  </script>
+</body>
+</html>

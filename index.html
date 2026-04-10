@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillPro Institute</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/homepage.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <a href="index.html">
+      <img src="images/skillprologo.png" alt="SkillPro Logo" class="logo-img">
+    </a>
+  </div>
+  <nav>
+    <a href="#courses">Courses</a>
+    <a href="#events">Events</a>
+    <a href="#contact">Contact</a>
+    <a href="#about">About us</a>
+    <div id="profileMenu" class="profile-menu" style="display:none;">
+      <img src="images/user-3.png" alt="Profile" class="profile-icon" id="profileIcon">
+      <div class="dropdown" id="profileDropdown">
+        <p id="userName">User</p>
+        <a href="Student/studentdashboard.html" class="dropdown-btn">Portal</a>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </div>
+    <button id="loginBtn">Login/Register</button>
+  </nav>
+</header>
+
+<div class="slider">
+  <div class="slides">
+    <img src="images/slide1.jpg" alt="slide 1">
+    <img src="images/slide2.jpg" alt="slide 2">
+    <img src="images/slide3.jpg" alt="slide 3">
+    <img src="images/slide4.jpg" alt="slide 4">
+    <img src="images/slide5.jpg" alt="slide 5">
+    <img src="images/slide6.jpg" alt="slide 6">
+  </div>
+  <button class="prev">&#10094;</button>
+  <button class="next">&#10095;</button>
+</div>
+
+<section class="hero">
+  <h1>Learn Job Skills for a Better Future</h1>
+  <p>Easy online or in-class training in Colombo • Kandy • Matara</p>
+  <a href="login.html" class="btn-large">Start Learning</a>
+</section>
+
+<section id="courses" class="courses">
+  <h2>Available Courses</h2>
+  <div id="course-grid" class="course-grid"></div>
+</section>
+
+<footer>
+  © 2025 SkillPro Institute • Colombo • Kandy • Matara
+</footer>
+
+<script type="module">
+import { db, auth } from "./js/firebaseconnect.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+
+const courseGrid = document.getElementById('course-grid');
+const loginBtn = document.getElementById('loginBtn');
+const profileMenu = document.getElementById('profileMenu');
+const profileIcon = document.getElementById('profileIcon');
+const profileDropdown = document.getElementById('profileDropdown');
+const userNameEl = document.getElementById('userName');
+const logoutBtn = document.getElementById('logoutBtn');
+const coursesContainer = document.getElementById("courses-container");
+
+// Load Courses Dynamically
+onSnapshot(collection(db, 'courses'), snapshot => {
+  courseGrid.innerHTML = '';
+  snapshot.forEach(docSnap => {
+    const c = docSnap.data();
+    if (!c.archived) {
+      const card = document.createElement('div');
+      card.className = 'course-card';
+      card.innerHTML = `
+        <img src="${c.imageUrl||'default-course.jpg'}" alt="${c.title}">
+        <h3>${c.title}</h3>
+        <p>${c.category || ''}</p>
+        <p><strong>Mode:</strong> ${c.mode}</p>
+        <p><strong>Fee:</strong> $${c.fee}</p>
+        <button onclick="window.location.href='coursedetails.html?id=${docSnap.id}'">View & Enroll</button>
+      `;
+      courseGrid.appendChild(card);
+    }
+  });
+});
+
+//slider
+const slides = document.querySelector('.slides');
+const images = document.querySelectorAll('.slides img');
+let index = 0;
+function showSlide(i){
+  index = (i + images.length) % images.length;
+  slides.style.transform = `translateX(-${index * 100}%)`;
+}
+setInterval(()=> showSlide(index + 1), 4000);
+document.querySelector('.prev').onclick = () => showSlide(index - 1);
+document.querySelector('.next').onclick = () => showSlide(index + 1);
+
+
+// Auth State
+onAuthStateChanged(auth, (user) => {
+  if(user){
+    loginBtn.style.display = 'none';
+    profileMenu.style.display = 'inline-block';
+    userNameEl.textContent = user.displayName || user.email;
+    profileIcon.src = user.photoURL || "images/user-3.png";
+  } else {
+    loginBtn.style.display = 'inline-block';
+    profileMenu.style.display = 'none';
+  }
+});
+
+// Profile Dropdown
+profileIcon.addEventListener("click", (e) => {
+  e.stopPropagation();
+  profileDropdown.classList.toggle("show");
+});
+document.addEventListener("click", () => profileDropdown.classList.remove("show"));
+
+// Logout
+logoutBtn.addEventListener("click", async () => {
+  await signOut(auth);
+  window.location.reload();
+});
+
+// Login Button
+loginBtn.addEventListener("click", () => window.location.href = "login.html");
+</script>
+
+</body>
+</html>

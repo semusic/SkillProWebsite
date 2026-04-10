@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Login - SkillPro</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+  <div class="split-wrapper">
+    <div class="left-panel">
+      <img src="../images/login.png" alt="Team Illustration">
+      <h2>Welcome to SkillPro</h2>
+      
+    </div>
+
+    <div class="right-panel">
+      <div class="login-container">
+        <h1>SkillPro Login</h1>
+        <h4>Upgrade your skills with our professional courses.</h4>
+        <form id="login-form">
+          <input type="email" id="email" placeholder="Email" required>
+          <input type="password" id="password" placeholder="Password" required>
+          <!-- Forgot Password Link -->
+    <div class="forgot-password">
+      <a href="./forgotpass.html">Forgot Password?</a>
+    </div>
+          <button type="submit">Login</button>
+        </form>
+        <p>Don't have an account? <a href="Student/studentregister.html">Register</a></p>
+      </div>
+    </div>
+  </div>
+
+
+<script type="module">
+import { auth, db } from "./js/firebaseconnect.js";
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+const loginForm = document.getElementById('login-form');
+const googleBtn = document.getElementById('google-login-btn');
+
+// Helper function to redirect
+async function redirectAfterLogin(uid){
+  try {
+    const userRef = doc(db, "users", uid);
+    const userSnap = await getDoc(userRef);
+    if(!userSnap.exists()){
+      // create a minimal student profile if missing
+      await setDoc(userRef, { role: 'student', portalAccess: 'limited', enrolledCourses: [] }, { merge: true });
+    }
+    const userData = (await getDoc(userRef)).data();
+
+    // course deep link has priority
+    const pendingCourse = localStorage.getItem('pendingCourseId');
+    if(pendingCourse){
+      localStorage.removeItem('pendingCourseId');
+      window.location.href = `coursedetails.html?id=${pendingCourse}`;
+      return;
+    }
+
+    const role = userData?.role || 'student';
+    if(role === 'admin') {
+      window.location.href = 'Admin/admindashboard.html';
+    } else if(role === 'instructor') {
+      window.location.href = 'Instructor/instructordashboard.html';
+    } else {
+      window.location.href = 'Student/studentdashboard.html';
+    }
+  } catch(err) {
+    console.error(err);
+    alert("Error redirecting after login: " + err.message);
+  }
+}
+
+// Email/password login
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try{
+    const userCred = await signInWithEmailAndPassword(auth, email, password);
+    await redirectAfterLogin(userCred.user.uid);
+  } catch(err){
+    alert(err.message);
+  }
+});
+
+
+</script>
+</body>
+</html>

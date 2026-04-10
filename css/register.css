@@ -1,0 +1,39 @@
+/* register.css */
+button {
+  width: 100%;
+  height: 50px;
+  margin-top: 20px;
+  background-color: #48A2A9;
+}
+
+button:hover {
+  background-color: #0a726f;
+}
+
+.login-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+.right-panel h2 {
+  margin-top: 30px;
+  margin-bottom: 40px;
+  font-size: 28px;
+  text-align: left;
+}
+
+.left-panel img {
+  max-width: 80%;
+  height: auto;
+}
+
+.left-panel {
+  flex: 1;
+  background: #f2ffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+}

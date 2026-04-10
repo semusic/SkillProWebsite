@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SkillPro – Admin Dashboard</title>
+  <link rel="stylesheet" href="../css/admindashboard.css">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+</head>
+<body>
+  <aside class="sidebar">
+    <h2 class="logo">SkillPro Admin</h2>
+    <nav>
+      <ul>
+        <li class="active"><a href="#" id="nav-review">Enrollment Review</a></li>
+        <li><a href="#" id="nav-students">Active Student List</a></li>
+        <li><a href="#" id="nav-courses">Course Management</a></li>
+        <li><a href="#" id="nav-batches">Batch & Schedules</a></li>
+        <li><a href="#" id="nav-instructors">Instructor Management</a></li>
+        <li><a href="#" id="nav-finance">Financial Management</a></li>
+        <li><a href="#" id="nav-inquiries">Inquiry & Communication</a></li>
+        <li><a href="#" id="nav-reports">Reports</a></li>
+        <li><a href="#" id="nav-settings">Settings</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <h1 id="section-title">Enrollment Review</h1>
+      <span id="admin-user"></span>
+    </header>
+
+    <!-- Enrollment Review -->
+    <section id="section-review" class="section active">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn-primary" id="refresh-review">Refresh</button>
+        <span style="color:var(--muted);font-weight:700;">Review queue for new applications</span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Applicant</th><th>Email</th><th>Course Applied</th><th>Prereq</th><th>Files</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="review-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Active Students -->
+    <section id="section-students" class="section">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn" id="export-students">Export CSV</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Status</th><th>Course</th><th>Batch</th><th>Payments</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="student-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Course Management -->
+    <section id="section-courses" class="section">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn-primary" id="add-course-btn">+ Add Course</button>
+        <button class="btn" id="export-courses">Export CSV</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Duration</th>
+            <th>Capacity</th>
+            <th>Prerequisites</th>
+            <th>Category</th>
+            <th>Modules</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="course-table"></tbody>
+      </table>
+
+      <h3 style="margin-top:18px">Modules</h3>
+      <table>
+        <thead>
+          <tr><th>Module</th><th>Course</th><th>Order</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="module-table"></tbody>
+      </table>
+    </section>
+
+    <section id="section-batches" class="section">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn-primary" id="add-batch-btn">+ Create Batch</button>
+        <button class="btn-primary" id="add-schedule-btn">+ Add Schedule</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Batch</th>
+            <th>Course</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Location</th>
+            <th>Capacity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="batch-table"></tbody>
+      </table>
+
+      <h3 style="margin-top:18px">Calendar</h3>
+      <div id="calendar" style="margin-top:12px;"></div>
+    </section>
+
+    <!-- Instructors -->
+    <section id="section-instructors" class="section">
+      <button class="btn-primary" id="add-instructor-btn">+ Add Instructor</button>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Assigned Courses</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="instructor-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Financial -->
+    <section id="section-finance" class="section">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn-primary" id="add-payment-btn">+ Record Payment</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Student</th><th>Amount</th><th>Method</th><th>Date</th><th>Notes</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="payment-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Inquiries & Notices -->
+    <section id="section-inquiries" class="section">
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button class="btn-primary" id="add-notice-btn">+ Add Notice</button>
+      </div>
+      <h4>Inquiries</h4>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="inquiry-table"></tbody>
+      </table>
+
+      <h4 style="margin-top:18px">Notices</h4>
+      <table>
+        <thead><tr><th>Title</th><th>Date</th><th>File</th><th>Actions</th></tr></thead>
+        <tbody id="notice-table"></tbody>
+      </table>
+    </section>
+
+    <!-- Reports -->
+    <section id="section-reports" class="section">
+      <h2>Reports & Analytics</h2>
+      <div class="reports-grid">
+        <div class="card">Total Students: <span id="report-students">0</span></div>
+        <div class="card">Active Batches: <span id="report-batches">0</span></div>
+        <div class="card">Total Revenue: <span id="report-revenue">0</span></div>
+        <div class="card">Total Inquiries: <span id="report-inquiries">0</span></div>
+      </div>
+      <div style="margin-top:14px;">
+        <button class="btn" id="generate-tvec-report">Generate TVEC Report (CSV)</button>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="section-settings" class="section">
+      <h2>Settings</h2>
+      <button class="btn-primary" id="edit-branches-btn">Edit Branches</button>
+      <button class="btn" id="edit-holidays-btn">Edit Holidays</button>
+      <button class="btn" id="edit-templates-btn">Edit Email Templates</button>
+      <div style="margin-top:14px;">
+        <pre id="system-settings-preview" style="white-space:pre-wrap"></pre>
+      </div>
+    </section>
+ </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="modal-close">&times;</span>
+      <h3 id="modal-title"></h3>
+      <form id="modal-form"></form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+  <script type="module" src="../js/admindashboard.js"></script>
+</body>
+</html>
